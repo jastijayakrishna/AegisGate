@@ -1,0 +1,21 @@
+version: "3.9"
+
+services:
+  aegisgate:
+    build: .
+    ports:
+      - "${AEGISGATE_PORT:-8080}:8080"
+    env_file:
+      - .env
+    volumes:
+      - aegisgate-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8080/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  aegisgate-data:
