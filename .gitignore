@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database (generated on startup)
+*.db
+*.sqlite3
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+nul
+
+# Claude Code (IDE agent config)
+.claude/
+
+# Logs
+*.log
+
+# Benchmark outputs (regenerable)
+benchmarks/*.json
+benchmarks/*.html
+benchmarks/*.csv
