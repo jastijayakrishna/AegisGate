@@ -1,0 +1,94 @@
+# AegisGate Policy-as-Code Configuration
+# ========================================
+# Define privacy and security policies as version-controlled YAML.
+# Copy this file to `aegis-policy.yaml` and customize for your org.
+#
+# Rules are evaluated in priority order (lower number = higher priority).
+# First matching rule wins.
+
+version: "1.0"
+
+rules:
+  # ---------------------------------------------------------------
+  # P0: Always block credentials and secrets
+  # ---------------------------------------------------------------
+  - name: block-credentials
+    priority: 10
+    action: block
+    reason: "Credentials and secrets must never reach external AI providers."
+    match:
+      pii_types:
+        - API_KEY
+        - DATABASE_CONNECTION
+        - PRIVATE_KEY
+        - GITHUB_TOKEN
+        - AWS_KEY
+
+  # ---------------------------------------------------------------
+  # P1: Strip PII for analysis tasks (AI doesn't need identity)
+  # ---------------------------------------------------------------
+  - name: strip-for-analysis
+    priority: 50
+    action: strip
+    reason: "Analysis tasks do not require personal identifiers."
+    match:
+      task_intent:
+        - summarize
+        - analyze
+        - translate
+        - code_review
+        - explain
+
+  # ---------------------------------------------------------------
+  # P2: Mask PII for generation tasks (AI needs placeholders)
+  # ---------------------------------------------------------------
+  - name: mask-for-generation
+    priority: 50
+    action: mask
+    reason: "Document generation needs entity placeholders to maintain structure."
+    match:
+      task_intent:
+        - generate
+        - extract
+        - fill_form
+        - rewrite
+
+  # ---------------------------------------------------------------
+  # P3: Healthcare — strict mode (always strip, never mask)
+  # ---------------------------------------------------------------
+  - name: healthcare-strict
+    priority: 30
+    action: strip
+    reason: "HIPAA compliance: all PHI must be removed before external processing."
+    match:
+      domain:
+        - medical
+      pii_types:
+        - PERSON
+        - US_SSN
+        - DATE_TIME
+        - AGE
+
+  # ---------------------------------------------------------------
+  # P4: Financial — block if too many entities (data exfiltration risk)
+  # ---------------------------------------------------------------
+  - name: financial-bulk-block
+    priority: 20
+    action: block
+    reason: "Bulk financial data export detected. Manual review required."
+    match:
+      domain:
+        - financial
+      min_entity_count: 10
+
+  # ---------------------------------------------------------------
+  # P5: Model restrictions
+  # ---------------------------------------------------------------
+  - name: block-deprecated-models
+    priority: 40
+    action: deny
+    reason: "This model is deprecated and not approved for use."
+    match:
+      models:
+        - gpt-3.5-turbo
+        - text-davinci-003
