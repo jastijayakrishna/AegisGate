@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AegisGate — AI Security & Governance Gateway Dashboard">
+  <title>AegisGate Dashboard</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%232563eb'/><path d='M50 20L75 45V70L50 80L25 70V45Z' fill='white' opacity='0.9'/></svg>">
+  <link rel="stylesheet" href="/ui/styles.css">
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ================================================================= -->
+    <!-- SIDEBAR                                                             -->
+    <!-- ================================================================= -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <div class="sidebar__logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M12 3L20 9V15L12 21L4 15V9Z" />
+          </svg>
+        </div>
+        <span class="sidebar__wordmark">AegisGate</span>
+        <span class="sidebar__badge">v0.1.0</span>
+      </div>
+
+      <nav class="sidebar__nav">
+        <div class="sidebar__section-label">Monitor</div>
+
+        <button class="sidebar__item sidebar__item--active" data-tab="overview">
+          <svg class="sidebar__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+          </svg>
+          Overview
+        </button>
+
+        <button class="sidebar__item" data-tab="audit">
+          <svg class="sidebar__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+          </svg>
+          Audit Log
+          <span class="sidebar__item-badge badge badge--neutral" id="nav-audit-count"></span>
+        </button>
+
+        <div class="sidebar__section-label">Governance</div>
+
+        <button class="sidebar__item" data-tab="policies">
+          <svg class="sidebar__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+          Policies
+        </button>
+
+        <button class="sidebar__item" data-tab="inventory">
+          <svg class="sidebar__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="7" width="20" height="14" rx="2" />
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+            <line x1="12" y1="12" x2="12" y2="16" />
+          </svg>
+          AI Inventory
+        </button>
+
+        <div class="sidebar__section-label">Access</div>
+
+        <button class="sidebar__item" data-tab="keys">
+          <svg class="sidebar__item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path
+              d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+          </svg>
+          API Keys
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__status">
+          <div class="sidebar__status-dot" id="sidebar-status-dot"></div>
+          <span id="sidebar-status-text">Connecting…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================================================================= -->
+    <!-- MAIN CONTENT                                                        -->
+    <!-- ================================================================= -->
+    <div class="main">
+      <header class="topbar">
+        <h1 class="topbar__title" id="topbar-title">Overview</h1>
+        <div class="topbar__actions">
+          <span class="topbar__time" id="topbar-uptime"></span>
+        </div>
+      </header>
+
+      <main class="content">
+
+        <!-- ============================================================= -->
+        <!-- OVERVIEW                                                        -->
+        <!-- ============================================================= -->
+        <div class="tab-panel tab-panel--active" id="panel-overview">
+
+          <div class="metrics-row" id="metrics-row">
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Total Requests</span>
+                <div class="metric-card__icon metric-card__icon--blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-total">0</div>
+              <div class="metric-card__sub">All time interactions</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Today</span>
+                <div class="metric-card__icon metric-card__icon--green">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-today">0</div>
+              <div class="metric-card__sub">Requests today</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Tokens Processed</span>
+                <div class="metric-card__icon metric-card__icon--purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-tokens">0</div>
+              <div class="metric-card__sub">Prompt + completion tokens</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Active Models</span>
+                <div class="metric-card__icon metric-card__icon--orange">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                    <path d="M2 17l10 5 10-5" />
+                    <path d="M2 12l10 5 10-5" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-models">0</div>
+              <div class="metric-card__sub">Distinct models in use</div>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">PII Detections</span>
+                <div class="metric-card__icon metric-card__icon--yellow">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-pii">0</div>
+              <div class="metric-card__sub">Sensitive data intercepted</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Injection Attempts</span>
+                <div class="metric-card__icon metric-card__icon--red">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-inject">0</div>
+              <div class="metric-card__sub">Blocked prompt injections</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Shadow AI</span>
+                <div class="metric-card__icon metric-card__icon--purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-shadow">0</div>
+              <div class="metric-card__sub">Unauthorized AI usage</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-card__header">
+                <span class="metric-card__label">Policy Violations</span>
+                <div class="metric-card__icon metric-card__icon--red">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                  </svg>
+                </div>
+              </div>
+              <div class="metric-card__value" id="m-violations">0</div>
+              <div class="metric-card__sub">Governance violations</div>
+            </div>
+          </div>
+
+          <!-- Bottom sections -->
+          <div class="grid-2">
+            <div class="section">
+              <div class="section__header">
+                <h2 class="section__title">Risk Distribution</h2>
+              </div>
+              <div class="panel">
+                <div class="panel__body">
+                  <div class="risk-bars" id="risk-chart">
+                    <div class="empty">
+                      <div class="empty__desc">No risk data yet</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="section">
+              <div class="section__header">
+                <h2 class="section__title">Top Models</h2>
+              </div>
+              <div class="panel">
+                <div class="panel__body">
+                  <ul class="top-list" id="top-models">
+                    <li class="empty">
+                      <div class="empty__desc">No data yet</div>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section__header">
+              <h2 class="section__title">System Health</h2>
+            </div>
+            <div class="health-row" id="health-row">
+              <div class="health-chip">
+                <div class="health-chip__dot health-chip__dot--ok"></div>
+                <span class="health-chip__label">Loading…</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- AUDIT LOG                                                       -->
+        <!-- ============================================================= -->
+        <div class="tab-panel" id="panel-audit">
+          <div class="section">
+            <div class="section__header">
+              <h2 class="section__title">Interaction Log</h2>
+              <span class="section__subtitle" id="audit-total"></span>
+            </div>
+
+            <div class="toolbar">
+              <div class="toolbar__group">
+                <select class="select" id="f-provider">
+                  <option value="">All Providers</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="anthropic">Anthropic</option>
+                </select>
+                <select class="select" id="f-risk">
+                  <option value="">All Risk Levels</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+              <div class="toolbar__group">
+                <label class="checkbox-label"><input type="checkbox" id="f-pii"> PII Only</label>
+                <label class="checkbox-label"><input type="checkbox" id="f-inj"> Injections</label>
+              </div>
+              <button class="btn btn--secondary btn--sm" id="btn-filter">Apply Filters</button>
+            </div>
+
+            <div class="panel">
+              <div class="t-wrap">
+                <table class="t-table" id="audit-tbl">
+                  <thead>
+                    <tr>
+                      <th>Timestamp</th>
+                      <th>Provider</th>
+                      <th>Model</th>
+                      <th>Tokens</th>
+                      <th>Latency</th>
+                      <th>Risk</th>
+                      <th>Flags</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-body">
+                    <tr>
+                      <td colspan="7">
+                        <div class="empty">
+                          <div class="empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.5">
+                              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                              <polyline points="14 2 14 8 20 8" />
+                            </svg></div>
+                          <div class="empty__title">No interactions recorded</div>
+                          <div class="empty__desc">Proxy requests through AegisGate to see them here.</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pagination" id="audit-pag" style="display:none;">
+                <span id="pag-info"></span>
+                <div class="pagination__nav">
+                  <button class="btn btn--secondary btn--sm" id="btn-prev">← Previous</button>
+                  <button class="btn btn--secondary btn--sm" id="btn-next">Next →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- POLICIES                                                        -->
+        <!-- ============================================================= -->
+        <div class="tab-panel" id="panel-policies">
+          <div class="section">
+            <div class="section__header">
+              <h2 class="section__title">Governance Policies</h2>
+              <button class="btn btn--primary" id="btn-new-policy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                New Policy
+              </button>
+            </div>
+            <div class="panel" id="policy-list">
+              <div class="empty">
+                <div class="empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg></div>
+                <div class="empty__title">No policies configured</div>
+                <div class="empty__desc">Define governance policies to enforce security controls.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- INVENTORY                                                       -->
+        <!-- ============================================================= -->
+        <div class="tab-panel" id="panel-inventory">
+          <div class="section">
+            <div class="section__header">
+              <h2 class="section__title">AI System Inventory</h2>
+              <span class="section__subtitle" id="inv-count"></span>
+            </div>
+            <div class="inv-grid" id="inv-grid">
+              <div class="empty" style="grid-column:1/-1;">
+                <div class="empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2" y="7" width="20" height="14" rx="2" />
+                    <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                  </svg></div>
+                <div class="empty__title">No AI systems discovered</div>
+                <div class="empty__desc">Systems auto-register when proxied through AegisGate.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================= -->
+        <!-- API KEYS                                                        -->
+        <!-- ============================================================= -->
+        <div class="tab-panel" id="panel-keys">
+          <div class="section">
+            <div class="section__header">
+              <h2 class="section__title">API Keys</h2>
+              <button class="btn btn--primary" id="btn-new-key">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                New Key
+              </button>
+            </div>
+            <div class="panel">
+              <div class="t-wrap">
+                <table class="t-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Key Prefix</th>
+                      <th>Scopes</th>
+                      <th>Status</th>
+                      <th>Created</th>
+                      <th>Expires</th>
+                      <th style="width:1%"></th>
+                    </tr>
+                  </thead>
+                  <tbody id="keys-body">
+                    <tr>
+                      <td colspan="7">
+                        <div class="empty">
+                          <div class="empty__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                              stroke-width="1.5">
+                              <path
+                                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                            </svg></div>
+                          <div class="empty__title">No API keys</div>
+                          <div class="empty__desc">Generate keys to authenticate clients.</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- =================================================================== -->
+
+  <!-- Create Policy -->
+  <div class="modal-overlay" id="dlg-policy">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title">Create Policy</h2>
+        <button class="modal__close" data-close="dlg-policy">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label">Name</label>
+          <input class="field__input" type="text" id="p-name" placeholder="e.g. Block GPT-4 in Production">
+        </div>
+        <div class="field">
+          <label class="field__label">Description</label>
+          <textarea class="field__textarea" id="p-desc" placeholder="Purpose of this policy…"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label">Rule Type</label>
+            <select class="field__select" id="p-type">
+              <option value="model_blocklist">Model Blocklist</option>
+              <option value="model_allowlist">Model Allowlist</option>
+              <option value="token_limit">Token Limit</option>
+              <option value="content_filter">Content Filter</option>
+              <option value="rate_limit">Rate Limit</option>
+              <option value="pii_action">PII Action</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label">Action</label>
+            <select class="field__select" id="p-action">
+              <option value="block">Block</option>
+              <option value="warn">Warn</option>
+              <option value="log_only">Log Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label">Rule Configuration (JSON)</label>
+          <textarea class="field__textarea" id="p-config" placeholder='{"models": ["gpt-4"]}'></textarea>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--secondary" data-close="dlg-policy">Cancel</button>
+        <button class="btn btn--primary" id="btn-save-policy">Create Policy</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create API Key -->
+  <div class="modal-overlay" id="dlg-key">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title">Create API Key</h2>
+        <button class="modal__close" data-close="dlg-key">✕</button>
+      </div>
+      <div class="modal__body">
+        <div class="field">
+          <label class="field__label">Key Name</label>
+          <input class="field__input" type="text" id="k-name" placeholder="e.g. Production Backend">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label">Scopes</label>
+            <input class="field__input" type="text" id="k-scopes" value="proxy" placeholder="proxy,audit">
+          </div>
+          <div class="field">
+            <label class="field__label">Expires (days)</label>
+            <input class="field__input" type="number" id="k-expires" placeholder="90" min="1">
+          </div>
+        </div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--secondary" data-close="dlg-key">Cancel</button>
+        <button class="btn btn--primary" id="btn-save-key">Create Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reveal Key -->
+  <div class="modal-overlay" id="dlg-reveal">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 class="modal__title">API Key Created</h2>
+        <button class="modal__close" data-close="dlg-reveal">✕</button>
+      </div>
+      <div class="modal__body">
+        <p style="font-size:13px;color:var(--text-secondary);margin-bottom:var(--sp-4);">
+          Copy this key now. It will <strong style="color:var(--text-primary);">not</strong> be shown again.
+        </p>
+        <div
+          style="background:var(--surface-input);border:1px solid var(--border-default);padding:12px 16px;border-radius:var(--radius-md);font-family:'JetBrains Mono',monospace;font-size:12px;word-break:break-all;color:var(--blue-400);"
+          id="reveal-key"></div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn--secondary" id="btn-copy-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Copy
+        </button>
+        <button class="btn btn--primary" data-close="dlg-reveal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts"></div>
+
+  <script src="/ui/app.js"></script>
+</body>
+
+</html>

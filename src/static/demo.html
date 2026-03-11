@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AegisGate Privacy Demo</title>
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%232563eb'/><path d='M50 20L75 45V70L50 80L25 70V45Z' fill='white' opacity='0.9'/></svg>">
+  <link rel="stylesheet" href="/ui/demo.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="demo-header">
+    <div class="demo-header__brand">
+      <div class="demo-header__logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3L20 9V15L12 21L4 15V9Z"/>
+        </svg>
+      </div>
+      <span class="demo-header__title">AegisGate</span>
+      <span class="demo-header__badge">Privacy Demo</span>
+    </div>
+    <a href="/ui" class="demo-header__link">Back to Dashboard</a>
+  </header>
+
+  <!-- Main Content -->
+  <main class="demo-main">
+
+    <!-- Input Section -->
+    <section class="demo-input">
+      <label class="demo-input__label">Enter a prompt containing sensitive data</label>
+      <textarea
+        class="demo-input__textarea"
+        id="promptInput"
+        placeholder="Type or paste a prompt here... e.g., 'Patient John Smith, age 45, SSN 123-45-6789, was diagnosed with Type 2 diabetes. Summarize treatment options.'"
+      ></textarea>
+    </section>
+
+    <!-- Example Buttons -->
+    <div class="demo-examples" id="exampleButtons">
+      <span class="demo-examples__label">Try an example:</span>
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="demo-actions">
+      <button class="demo-actions__btn demo-actions__btn--primary" id="analyzeBtn">
+        Analyze & Transform
+      </button>
+      <button class="demo-actions__btn demo-actions__btn--secondary" id="clearBtn">
+        Clear
+      </button>
+    </div>
+
+    <!-- Results: 3-column grid -->
+    <div class="demo-results hidden" id="resultsGrid">
+
+      <!-- Column 1: Original -->
+      <div class="demo-panel">
+        <div class="demo-panel__header">
+          <div class="demo-panel__number demo-panel__number--1">1</div>
+          <div class="demo-panel__title">Original Prompt</div>
+        </div>
+        <div class="demo-panel__content" id="originalText">
+          <div class="demo-panel__placeholder">Enter a prompt and click Analyze</div>
+        </div>
+        <div class="demo-entities" id="entitiesList"></div>
+      </div>
+
+      <!-- Column 2: Transformed -->
+      <div class="demo-panel">
+        <div class="demo-panel__header">
+          <div class="demo-panel__number demo-panel__number--2">2</div>
+          <div class="demo-panel__title">AegisGate Transformation</div>
+          <span class="demo-action-badge" id="actionBadge"></span>
+        </div>
+        <div class="demo-panel__content" id="transformedText">
+          <div class="demo-panel__placeholder">Transformed prompt will appear here</div>
+        </div>
+      </div>
+
+      <!-- Column 3: AI Response -->
+      <div class="demo-panel">
+        <div class="demo-panel__header">
+          <div class="demo-panel__number demo-panel__number--3">3</div>
+          <div class="demo-panel__title">What AI Sees</div>
+        </div>
+        <div class="demo-panel__content" id="aiResponseText">
+          <div class="demo-panel__placeholder">This is what the AI would receive. No real identities.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk Analysis -->
+    <div class="demo-risk hidden" id="riskPanel">
+      <div class="demo-risk__header">Risk Analysis</div>
+      <div class="demo-risk__grid">
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">Task Detected</span>
+          <span class="demo-risk__value" id="riskTask">--</span>
+        </div>
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">PII Action</span>
+          <span class="demo-risk__value" id="riskAction">--</span>
+        </div>
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">Residual Risk</span>
+          <span class="demo-risk__value" id="riskResidual">--</span>
+        </div>
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">Processing Time</span>
+          <span class="demo-risk__value" id="riskTime">--</span>
+        </div>
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">Entities Found</span>
+          <span class="demo-risk__value" id="riskEntities">--</span>
+        </div>
+        <div class="demo-risk__item">
+          <span class="demo-risk__label">Confidence</span>
+          <span class="demo-risk__value" id="riskConfidence">--</span>
+        </div>
+        <div class="demo-risk__item" style="grid-column: 1 / -1;">
+          <span class="demo-risk__label">CAPE Pipeline Stages</span>
+          <div class="demo-risk__stages" id="riskStages"></div>
+        </div>
+        <div class="demo-risk__item" style="grid-column: 1 / -1;">
+          <span class="demo-risk__label">Reason</span>
+          <span class="demo-risk__value" id="riskReason" style="font-weight: 400; font-size: 13px; color: var(--zinc-400);">--</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="/ui/demo.js"></script>
+</body>
+</html>
